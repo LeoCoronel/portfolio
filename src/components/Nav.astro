@@ -1,0 +1,232 @@
+---
+import { persona } from '../data/site';
+
+const links = [
+  { id: 'sobre', texto: 'Sobre mí' },
+  { id: 'trabajo', texto: 'Trabajo' },
+  { id: 'contacto', texto: 'Contacto' },
+];
+---
+
+<header class="top" data-nav>
+  <a href="#inicio" class="logo mono" aria-label="Leo Coronel, ir al inicio">{'<LC />'}</a>
+  <nav aria-label="Principal" class="nav">
+    {links.map((l) => <a href={`#${l.id}`} class="nav__link" data-link={l.id}>{l.texto}</a>)}
+  </nav>
+  <a href={`mailto:${persona.email}`} class="cta">Escribime</a>
+</header>
+
+<style>
+  .top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 24px var(--gutter);
+    pointer-events: none;
+    transition: transform 300ms var(--ease-out);
+  }
+  .top > * {
+    pointer-events: auto;
+  }
+  /* Píldora flotante: aparece detrás de la barra cuando empieza el scroll */
+  .top::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: calc(50% - 290px);
+    width: 580px;
+    z-index: -1;
+    background: rgba(22, 22, 22, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+    transition: transform 300ms var(--ease-out), opacity 300ms var(--ease-out);
+  }
+  .top.is-stuck {
+    transform: translateY(-4px);
+  }
+  .top.is-stuck::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  .logo {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: var(--orange);
+    text-decoration: none;
+  }
+  .nav {
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    background: #262626;
+    color: var(--paper);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  }
+  .nav__link {
+    padding: 10px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+    font-weight: 500;
+    font-size: 15px;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+  }
+  .nav__link[aria-current] {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .cta {
+    justify-self: end;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--orange);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    transition: translate 300ms var(--ease-out), filter 160ms ease, transform 160ms var(--ease-out);
+  }
+  .logo:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 761px) {
+    /* El logo aparece recién al scrollear: arriba ya está el nombre en grande */
+    .logo {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: translate 300ms var(--ease-out), opacity 200ms var(--ease-out),
+        transform 200ms var(--ease-out), visibility 200ms;
+    }
+    .is-stuck .logo {
+      opacity: 1;
+      visibility: inherit;
+      transform: none;
+      /* se acerca al centro hasta quedar dentro de la píldora */
+      translate: calc(50cqw - 266px) 0;
+    }
+    .is-stuck .cta {
+      translate: calc(280px - 50cqw) 0;
+    }
+    .is-stuck .nav {
+      background: transparent;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav__link:not([aria-current]):hover {
+      background: #383838;
+    }
+    .cta:hover {
+      filter: brightness(1.1);
+    }
+  }
+  .nav__link:active,
+  .cta:active {
+    transform: scale(0.97);
+  }
+
+  /* En celular, al scrollear flota solo la píldora de links */
+  @media (max-width: 760px) {
+    .top {
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding-block: 16px 10px;
+    }
+    .top::before {
+      display: none;
+    }
+    .top.is-stuck {
+      transform: translateY(-66px);
+    }
+    .top.is-stuck:has(:focus-visible) {
+      transform: none;
+    }
+    .logo {
+      grid-area: 1 / 1;
+    }
+    .cta {
+      grid-area: 1 / 2;
+    }
+    .nav {
+      grid-area: 2 / 1 / auto / -1;
+      justify-content: space-between;
+    }
+    .is-stuck .nav {
+      background: rgba(22, 22, 22, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: var(--line);
+      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.6);
+    }
+    .nav__link {
+      flex: 1;
+      padding-inline: 10px;
+      text-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .top,
+    .nav,
+    .nav__link,
+    .cta,
+    .logo {
+      transition: none;
+    }
+    .top::before {
+      transform: none;
+      transition: opacity 200ms ease;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-link]')];
+  const sections = links.map((l) => document.getElementById(l.dataset.link!));
+
+  let raf = 0;
+  const update = () => {
+    nav?.classList.toggle('is-stuck', window.scrollY > 24);
+
+    // Sección activa: la última que pasó el 40% de la pantalla (al final de la página, la última)
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    let active = -1;
+    sections.forEach((s, i) => {
+      if (s && s.getBoundingClientRect().top <= window.innerHeight * 0.4) active = i;
+    });
+    if (atEnd) active = sections.length - 1;
+    links.forEach((l, i) => (i === active ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+  };
+  const schedule = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  update();
+</script>

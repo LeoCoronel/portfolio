@@ -1,0 +1,127 @@
+---
+import { persona, experiencia, herramientas, estudios } from '../data/site';
+---
+
+<section id="sobre" class="sobre">
+  <div class="intro">
+    <h2 class="display h2">Hola, soy <span class="accent">Leo</span></h2>
+    <p class="bio">{persona.bio}</p>
+  </div>
+
+  <div class="cols">
+    <div>
+      <p class="label">Experiencia</p>
+      {
+        experiencia.map((e) => (
+          <div class="exp">
+            <p class="periodo">{e.periodo}</p>
+            <p class="lugar">{e.lugar}</p>
+            {e.detalle && <p class="detalle">{e.detalle}</p>}
+          </div>
+        ))
+      }
+    </div>
+    <div>
+      <p class="label">Herramientas</p>
+      <ul class="chips">
+        {herramientas.map((h) => <li class:list={['chip', { 'chip--on': h.destacada }]}>{h.nombre}</li>)}
+      </ul>
+      <p class="label label--spaced">Estudios</p>
+      <p class="detalle">{estudios}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sobre {
+    background: var(--paper-2);
+    color: var(--ink);
+    padding: 120px var(--gutter);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+    align-items: start;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .h2 {
+    font-weight: 800;
+    font-size: clamp(64px, 8.4vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .accent {
+    color: var(--orange-deep);
+  }
+  .bio {
+    max-width: 560px;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    border-top: 2px solid var(--ink);
+    padding-top: 28px;
+  }
+  .label {
+    margin-bottom: 14px;
+    font-weight: 800;
+    font-size: 22px;
+  }
+  .label--spaced {
+    margin: 24px 0 6px;
+  }
+  .exp + .exp {
+    margin-top: 16px;
+  }
+  .periodo {
+    font-weight: 800;
+    color: var(--orange-deep);
+    font-size: 20px;
+  }
+  .lugar {
+    margin-bottom: 4px;
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .detalle {
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--muted-dark);
+  }
+  .chips {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    padding: 8px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .chip--on {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  @media (max-width: 960px) {
+    .sobre {
+      grid-template-columns: 1fr;
+      gap: 48px;
+      padding-block: 88px;
+    }
+  }
+  @media (max-width: 560px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

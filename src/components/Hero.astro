@@ -1,0 +1,131 @@
+---
+import { persona, terminal } from '../data/site';
+---
+
+<section id="inicio" class="hero">
+  <div class="title">
+    <h1 class="display name">Leo<br />Coronel</h1>
+    <p class="mono kicker">{persona.rol}</p>
+    <div class="acciones">
+      <a href="#trabajo" class="pill pill--orange">Ver proyectos</a>
+      <a href={persona.cv} class="pill cv" download>Descargar CV</a>
+    </div>
+  </div>
+
+  <div class="term mono">
+    <div class="term__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="term__body">
+      {
+        terminal.map((t) => (
+          <>
+            <p><span class="prompt">~</span> {t.cmd}</p>
+            <p>{t.out}</p>
+          </>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--ink);
+    background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .title {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 130px var(--gutter) 110px;
+  }
+  .name {
+    font-size: clamp(88px, min(14vw, 26svh), 200px);
+    line-height: 0.84;
+    color: var(--orange);
+  }
+  .kicker {
+    margin: 28px 0;
+    font-size: clamp(16px, 1.8vw, 22px);
+    color: var(--paper);
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .cv {
+    padding-block: 12px;
+    border: 2px solid var(--paper);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+  .term {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 40px;
+    width: 380px;
+    background: #0e0e0e;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 24px 40px -18px rgba(0, 0, 0, 0.8);
+    font-size: 14px;
+  }
+  .term__bar {
+    display: flex;
+    gap: 6px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .term__bar span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #444;
+  }
+  .term__bar span:first-child {
+    background: var(--orange);
+  }
+  .term__body {
+    padding: 18px;
+    line-height: 1.7;
+    color: #cfcac2;
+  }
+  .prompt {
+    color: var(--orange);
+  }
+
+  /* Hasta tablet la terminal va debajo del nombre y todo el bloque queda centrado */
+  @media (max-width: 1100px) {
+    .hero {
+      justify-content: center;
+    }
+    .title {
+      flex: none;
+      padding-bottom: 48px;
+    }
+    .term {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      width: min(420px, 100% - 2 * var(--gutter));
+      margin: 0 auto 40px;
+    }
+  }
+  @media (max-width: 760px) {
+    .title {
+      padding-top: 160px;
+    }
+  }
+</style>

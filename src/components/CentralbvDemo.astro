@@ -1,0 +1,491 @@
+---
+// Recreación animada del modo demo de CentralBV (centralbv.com.ar/demo).
+// Tres escenas en loop de 12 s: dashboard, solicitudes y ficha de un móvil.
+type Estado = { txt: string; c: string; bg: string };
+const E: Record<string, Estado> = {
+  operativo: { txt: 'Operativo', c: '#4CC38A', bg: 'rgba(76,195,138,.14)' },
+  obs: { txt: 'Con observaciones', c: '#E5A33A', bg: 'rgba(229,163,58,.14)' },
+  fuera: { txt: 'Fuera de servicio', c: '#F06A5F', bg: 'rgba(240,106,95,.14)' },
+  mant: { txt: 'En mantenimiento', c: '#6BA6FF', bg: 'rgba(107,166,255,.14)' },
+  pend: { txt: 'Pendiente', c: '#B5B5B5', bg: 'rgba(255,255,255,.08)' },
+  const: { txt: 'Constancia generada', c: '#6BA6FF', bg: 'rgba(107,166,255,.16)' },
+  firm: { txt: 'Firmada', c: '#6BA6FF', bg: 'rgba(107,166,255,.16)' },
+};
+
+const stats = [
+  { l: 'Operativo', n: 3, c: E.operativo.c },
+  { l: 'Con observaciones', n: 2, c: E.obs.c },
+  { l: 'Fuera de servicio', n: 1, c: E.fuera.c },
+  { l: 'En mantenimiento', n: 1, c: E.mant.c },
+];
+
+const moviles = [
+  { code: 'M-1', tipo: 'Autobomba', pat: 'AA 101 BV', st: E.operativo },
+  { code: 'M-2', tipo: 'Autobomba', pat: 'AB 202 BV', st: E.obs, border: '#5A4520', flip: E.operativo },
+  { code: 'M-3', tipo: 'Cisterna', pat: 'AC 303 BV', st: E.mant, border: '#2E4A70' },
+  { code: 'M-4', tipo: 'Rescate', pat: 'AD 404 BV', st: E.fuera, border: '#6A2E2A' },
+  { code: 'M-5', tipo: 'Forestal', pat: 'AE 505 BV', st: E.operativo },
+  { code: 'M-6', tipo: 'Unidad liviana', pat: 'AF 606 BV', st: E.operativo },
+];
+
+const solicitudes = [
+  { n: 'SOL-0001', f: '03/12/2026', nom: 'Laura Benítez', st: E.pend, flip: E.const },
+  { n: 'SOL-0002', f: '02/12/2026', nom: 'Martín Quiroga', st: E.pend },
+  { n: 'SOL-0003', f: '30/11/2026', nom: 'Sofía Medina', st: E.const },
+  { n: 'SOL-0004', f: '28/11/2026', nom: 'Diego Castro', st: E.firm },
+  { n: 'SOL-0005', f: '26/11/2026', nom: 'Valeria Ríos', st: E.firm },
+];
+
+// QR decorativo (no escaneable)
+const qr: { x: number; y: number }[] = [];
+for (let y = 0; y < 13; y++)
+  for (let x = 0; x < 13; x++)
+    if ((x * 7 + y * 11 + x * y) % 5 < 2 || (x < 3 && y < 3) || (x > 9 && y < 3) || (x < 3 && y > 9)) qr.push({ x, y });
+---
+
+<div
+  class="app"
+  role="img"
+  aria-label="Animación del modo demo de CentralBV: el panel de móviles, las solicitudes de constancia y la ficha de un móvil con su código QR"
+>
+  <div class="side" aria-hidden="true">
+    <span class="brand">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path></svg>
+    </span>
+    <span class="nv" style="animation-delay:0s">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+    </span>
+    <span class="nv" style="animation-delay:4s">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"></path><path d="M14 2v6h6"></path></svg>
+    </span>
+    <span class="nv" style="animation-delay:8s">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6h13v10H1zM14 10h4l4 4v2h-8"></path><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+    </span>
+  </div>
+
+  <div class="main" aria-hidden="true">
+    <div class="banner">
+      <span><b>Modo demo</b>, los cambios solo se guardan en este navegador</span>
+      <span class="mono url">centralbv.com.ar/demo</span>
+    </div>
+
+    <div class="stage">
+      <!-- Escena 1: dashboard -->
+      <div class="scn" style="animation-delay:0s">
+        <p class="h">Dashboard</p>
+        <p class="sub">Estado de la flota</p>
+        <div class="stats">
+          {stats.map((s) => (
+            <div class="card">
+              <p class="stat-l" style={`color:${s.c}`}>{s.l}</p>
+              <p class="stat-n">{s.n}</p>
+            </div>
+          ))}
+        </div>
+        <div class="grid3">
+          {moviles.map((m) => (
+            <div class="card" style={m.border ? `border-color:${m.border}` : ''}>
+              <div class="row-top">
+                <span class="mono code">{m.code}</span>
+                {m.flip ? (
+                  <span class="swap swap--r">
+                    <span class="fa chip" style={`color:${m.st.c};background:${m.st.bg}`}>{m.st.txt}</span>
+                    <span class="fb chip" style={`color:${m.flip.c};background:${m.flip.bg}`}>{m.flip.txt}</span>
+                  </span>
+                ) : (
+                  <span class="chip" style={`color:${m.st.c};background:${m.st.bg}`}>{m.st.txt}</span>
+                )}
+              </div>
+              <p class="tipo">{m.tipo}</p>
+              <p class="mono pat">{m.pat}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Escena 2: solicitudes -->
+      <div class="scn" style="animation-delay:4s">
+        <div class="head">
+          <div>
+            <p class="h">Solicitudes</p>
+            <p class="sub">6 solicitudes, más recientes primero</p>
+          </div>
+          <span class="btn">+ Nueva solicitud</span>
+        </div>
+        <div class="card table">
+          <div class="tr th mono"><span>N.º SOLICITUD</span><span>FECHA</span><span>DAMNIFICADO</span><span>ESTADO</span></div>
+          {solicitudes.map((r) => (
+            <div class="tr">
+              <span class="mono code">{r.n}</span>
+              <span class="muted">{r.f}</span>
+              <span>{r.nom}</span>
+              {r.flip ? (
+                <span class="swap swap--l">
+                  <span class="fa chip" style={`animation-delay:4s;color:${r.st.c};background:${r.st.bg}`}>{r.st.txt}</span>
+                  <span class="fb chip" style={`animation-delay:4s;color:${r.flip.c};background:${r.flip.bg}`}>{r.flip.txt}</span>
+                </span>
+              ) : (
+                <span><span class="chip" style={`color:${r.st.c};background:${r.st.bg}`}>{r.st.txt}</span></span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Escena 3: ficha de móvil -->
+      <div class="scn" style="animation-delay:8s">
+        <p class="back">← Móviles</p>
+        <div class="head">
+          <div>
+            <p class="h">M-2 <span class="chip" style={`color:${E.obs.c};background:${E.obs.bg}`}>{E.obs.txt}</span></p>
+            <p class="sub">Autobomba, Mercedes-Benz Atego 1726, AB 202 BV</p>
+          </div>
+          <span class="btn press" style="animation-delay:8s">Registrar revisión</span>
+        </div>
+        <div class="detail">
+          <div class="card">
+            <p class="card-h">Datos del móvil</p>
+            <div class="kv">
+              <div><p class="k">N.º interno</p><p class="v">M-2</p></div>
+              <div><p class="k">Patente</p><p class="v mono">AB 202 BV</p></div>
+              <div><p class="k">Tipo</p><p class="v">Autobomba</p></div>
+              <div><p class="k">Marca</p><p class="v">Mercedes-Benz</p></div>
+            </div>
+          </div>
+          <div class="card qr-card">
+            <p class="muted qr-txt">Escaneá el código para abrir el formulario de revisión de este móvil.</p>
+            <svg width="78" height="78" viewBox="-1 -1 15 15" class="qr">
+              <g fill="#111111">{qr.map((q) => <rect x={q.x} y={q.y} width="1" height="1" />)}</g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .app {
+    --b: #333333;
+    --p: #242424;
+    --t: #ededed;
+    --m: #9a9a9a;
+    --r: #e03a2f;
+    flex: 1.3 1 520px;
+    min-width: 0;
+    height: 400px;
+    display: flex;
+    overflow: hidden;
+    background: #1a1a1a;
+    color: var(--t);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 8px 8px 0 var(--ink);
+    font-family: var(--display);
+    font-stretch: 100%;
+  }
+  .side {
+    flex: 0 0 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-right: 1px solid var(--b);
+    color: #8a8a8a;
+  }
+  .brand,
+  .nv {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 8px;
+    background: var(--r);
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .banner {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 14px;
+    background: #13233a;
+    border-bottom: 1px solid #1f3a5f;
+    font-size: 11px;
+    color: #6ba6ff;
+  }
+  .url {
+    color: var(--m);
+    font-size: 10px;
+  }
+  .stage {
+    flex: 1;
+    position: relative;
+  }
+  .scn {
+    position: absolute;
+    inset: 0;
+    padding: 16px 18px;
+    opacity: 0;
+    animation: scn 12s infinite;
+  }
+  .h {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .sub {
+    margin: 2px 0 12px;
+    font-size: 10px;
+    color: var(--m);
+  }
+  .card {
+    background: var(--p);
+    border: 1px solid var(--b);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat-l {
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .stat-n {
+    margin-top: 6px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .code {
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .tipo {
+    margin: 6px 0 2px;
+    font-size: 12px;
+  }
+  .pat {
+    font-size: 10px;
+    color: var(--m);
+  }
+  .chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .swap {
+    position: relative;
+    display: inline-block;
+    height: 16px;
+  }
+  .swap--r {
+    width: 96px;
+  }
+  .swap--l {
+    width: 118px;
+  }
+  .swap > * {
+    position: absolute;
+    top: 0;
+  }
+  .swap--r > * {
+    right: 0;
+  }
+  .swap--l > * {
+    left: 0;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .head .sub {
+    margin-bottom: 0;
+  }
+  .btn {
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--r);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .table {
+    padding: 0;
+    overflow: hidden;
+  }
+  .tr {
+    display: grid;
+    grid-template-columns: 70px 70px 1fr 120px;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border-top: 1px solid var(--b);
+    font-size: 11px;
+  }
+  .th {
+    border-top: 0;
+    font-size: 9px;
+    color: var(--m);
+  }
+  .muted {
+    color: var(--m);
+  }
+  .back {
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: var(--r);
+  }
+  .detail {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 10px;
+  }
+  .card-h {
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 11px;
+  }
+  .k {
+    color: var(--m);
+    font-size: 9px;
+  }
+  .v {
+    font-weight: 600;
+  }
+  .qr-card {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .qr-txt {
+    flex: 1;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .qr {
+    flex: 0 0 auto;
+    background: #fff;
+    border-radius: 4px;
+  }
+
+  /* Animaciones */
+  @keyframes scn {
+    0% { opacity: 0; transform: translateY(10px); }
+    3%, 30% { opacity: 1; transform: none; }
+    33.3%, 100% { opacity: 0; transform: translateY(-6px); }
+  }
+  .nv { animation: nv 12s infinite; }
+  @keyframes nv {
+    0%, 33.2% { background: var(--r); color: #fff; }
+    33.3%, 100% { background: transparent; color: #8a8a8a; }
+  }
+  .fa { animation: fa 12s infinite; }
+  @keyframes fa { 0%, 14% { opacity: 1; } 16%, 100% { opacity: 0; } }
+  .fb { opacity: 0; animation: fb 12s infinite; }
+  @keyframes fb { 0%, 14% { opacity: 0; } 16%, 31% { opacity: 1; } 33%, 100% { opacity: 0; } }
+  .press { animation: press 12s infinite; }
+  @keyframes press {
+    0%, 12% { transform: none; box-shadow: 0 0 0 0 rgba(224, 58, 47, 0.6); }
+    14% { transform: scale(0.94); }
+    17% { transform: none; box-shadow: 0 0 0 10px rgba(224, 58, 47, 0); }
+    100% { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scn, .nv, .fa, .fb, .press { animation: none; }
+    .scn:first-child { opacity: 1; }
+    .fb { opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .app {
+      flex-basis: 100%;
+      height: 460px;
+    }
+    .side {
+      flex-basis: 38px;
+    }
+    .scn {
+      padding: 12px;
+    }
+    .url {
+      display: none;
+    }
+    .grid3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid3 > :nth-child(n + 3) {
+      display: none;
+    }
+    .code {
+      white-space: nowrap;
+    }
+    .head {
+      flex-wrap: wrap;
+    }
+    .tr {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 4px;
+      padding-block: 6px;
+    }
+    .tr > :nth-child(2) {
+      display: none;
+    }
+    .tr > :nth-child(4) {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .th {
+      display: none;
+    }
+    .detail {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .qr-card {
+      flex-wrap: wrap;
+    }
+    .qr-txt {
+      flex-basis: 100px;
+    }
+  }
+</style>

@@ -1,0 +1,69 @@
+---
+import { persona } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<section id="contacto" class="contacto">
+  <p class="mono kicker">¿armamos algo?</p>
+  <a href={`mailto:${persona.email}`} class="display big">Hablemos</a>
+  <footer class="foot">
+    <a href={`mailto:${persona.email}`}>{persona.email}</a>
+    <a href={persona.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    <a href={persona.cv} download>Descargar CV</a>
+    <span>{year}</span>
+  </footer>
+</section>
+
+<style>
+  .contacto {
+    padding: 80px var(--gutter) 40px;
+    background: var(--ink);
+    text-align: center;
+  }
+  .kicker {
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .big {
+    display: inline-block;
+    text-decoration: none;
+    font-size: min(clamp(88px, 17vw, 240px), 25vw);
+    line-height: 0.9;
+    color: var(--orange);
+    transition: transform 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .big:hover {
+      transform: translateY(-4px);
+    }
+    .foot a:hover {
+      color: var(--orange);
+    }
+  }
+  .big:active {
+    transform: scale(0.97);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    justify-content: space-between;
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .foot a {
+    text-decoration: none;
+    padding: 8px 0;
+  }
+  .foot span {
+    padding: 8px 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .big {
+      transition: none;
+    }
+  }
+</style>

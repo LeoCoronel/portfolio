@@ -1,0 +1,114 @@
+:root {
+  --ink: #161616;
+  --paper: #f2efea;
+  --paper-2: #eeedea;
+  --orange: #ff5a1f;
+  --orange-deep: #c2410c; /* naranja para texto sobre fondo claro */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --muted: #a8a39b;
+  --muted-dark: #4a4640;
+  --line: #333333;
+  --gutter: clamp(20px, 3vw, 40px);
+  --display: 'Archivo', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+p,
+h1,
+h2,
+ul {
+  margin: 0;
+}
+
+.display {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.pill {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.pill:active {
+  transform: scale(0.97);
+}
+
+.pill--orange {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.pill--outline {
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .pill {
+    transition: none;
+  }
+}

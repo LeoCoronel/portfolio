@@ -1,0 +1,354 @@
+---
+// Recreación animada de Kiki's makeup (leocoronel.github.io/kikis).
+// Tres escenas en loop de 12 s: portada, armado del pedido y mensaje de WhatsApp.
+// Las imágenes están en public/kiki/, ya achicadas al doble del tamaño en que se ven.
+const BASE = '/kiki/';
+const categorias = [
+  { nombre: 'Labiales', img: 'labial.webp' },
+  { nombre: 'Bases', img: 'retrato.webp' },
+];
+---
+
+<div
+  class="app"
+  role="img"
+  aria-label="Animación de Kiki's makeup: la portada con Kiki la gata, el armado de un pedido y el mensaje que se envía por WhatsApp"
+>
+  <div class="nav" aria-hidden="true">
+    <span class="links">Tienda&nbsp;&nbsp;Combos&nbsp;&nbsp;Calidad</span>
+    <span class="brand"><img src={`${BASE}avatar.webp`} alt="" width="22" height="22" loading="lazy" /> Kiki's makeup</span>
+    <span class="cart">
+      Pedido
+      <span class="badge">
+        <span class="n0">0</span><span class="n1">1</span><span class="n2">2</span>
+      </span>
+    </span>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <!-- Escena 1: portada -->
+    <div class="scn hero" style="animation-delay:0s">
+      <div class="hero__txt">
+        <p class="h1">Kiki's makeup</p>
+        <p class="lead">Maquillaje y skincare en San Miguel.</p>
+        <span class="btn-light">Comprar ahora</span>
+      </div>
+      <img class="hero__cat" src={`${BASE}saluda.webp`} alt="" width="186" height="208" loading="lazy" />
+    </div>
+
+    <!-- Escena 2: elegir productos -->
+    <div class="scn shop" style="animation-delay:4s">
+      <p class="h2">¿Qué estás buscando?</p>
+      <div class="cats">
+        {categorias.map((c, i) => (
+          <div class="cat">
+            <img src={`${BASE}${c.img}`} alt="" width="96" height="96" loading="lazy" />
+            <p class="cat__name">{c.nombre}</p>
+            <span class="add" style={`animation-delay:${4.8 + i * 0.9}s`}>
+              <span class="add__a">Sumar al pedido</span>
+              <span class="add__b">Sumado</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Escena 3: pedido por WhatsApp -->
+    <div class="scn wa" style="animation-delay:8s">
+      <img class="wa__cat" src={`${BASE}carrito.webp`} alt="" width="120" height="143" loading="lazy" />
+      <div class="chat">
+        <p class="chat__head">WhatsApp</p>
+        <div class="bubble">
+          <p>Hola Kiki, quiero hacer este pedido:</p>
+          <p>1 labial</p>
+          <p>1 base</p>
+          <span class="tick">✓✓</span>
+        </div>
+        <span class="send">Enviar pedido</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .app {
+    --rasp: #b8445f;
+    --cream: #fbf4ec;
+    --cream-2: #f3e6da;
+    --brown: #3b2a24;
+    flex: 1.3 1 520px;
+    min-width: 0;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--cream);
+    color: var(--brown);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 8px 8px 0 var(--ink);
+    font-family: var(--display);
+    font-stretch: 100%;
+  }
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    font-size: 11px;
+    border-bottom: 1px solid var(--cream-2);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .brand img {
+    border-radius: 50%;
+  }
+  .cart {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--rasp);
+    color: var(--cream);
+    font-weight: 600;
+  }
+  .badge {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--rasp);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .badge > span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+  }
+  .n0 { animation: n0 12s infinite; }
+  .n1 { animation: n1 12s infinite; }
+  .n2 { animation: n2 12s infinite; }
+  @keyframes n0 { 0%, 39.9% { opacity: 1; } 40%, 100% { opacity: 0; } }
+  @keyframes n1 { 0%, 39.9% { opacity: 0; } 40%, 47.4% { opacity: 1; } 47.5%, 100% { opacity: 0; } }
+  @keyframes n2 { 0%, 47.4% { opacity: 0; } 47.5%, 99% { opacity: 1; } 100% { opacity: 0; } }
+
+  .stage {
+    flex: 1;
+    position: relative;
+  }
+  .scn {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: scn 12s infinite;
+  }
+  @keyframes scn {
+    0% { opacity: 0; transform: translateY(10px); }
+    3%, 30% { opacity: 1; transform: none; }
+    33.3%, 100% { opacity: 0; transform: translateY(-6px); }
+  }
+
+  /* Portada */
+  .hero {
+    background: var(--rasp);
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px 0 28px;
+  }
+  .h1 {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 38px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .lead {
+    margin: 10px 0 18px;
+    font-size: 13px;
+  }
+  .btn-light {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--rasp);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .hero__cat {
+    width: 186px;
+    height: auto;
+    animation: wave 2s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+  @keyframes wave {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-3deg); }
+  }
+
+  /* Tienda */
+  .shop {
+    padding: 22px 24px;
+  }
+  .h2 {
+    margin-bottom: 16px;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+  }
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .cat {
+    background: var(--cream-2);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .cat img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+  }
+  .cat__name {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .add {
+    position: relative;
+    width: 120px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--rasp);
+    color: var(--cream);
+    font-size: 11px;
+    font-weight: 600;
+    animation: addPress 12s infinite;
+  }
+  .add > span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .add__b {
+    opacity: 0;
+    animation: addB 12s infinite;
+    animation-delay: inherit;
+  }
+  .add__a {
+    animation: addA 12s infinite;
+    animation-delay: inherit;
+  }
+  @keyframes addPress {
+    0% { transform: scale(0.92); }
+    2%, 100% { transform: none; }
+  }
+  @keyframes addA { 0% { opacity: 1; } 1%, 25% { opacity: 0; } 26%, 100% { opacity: 1; } }
+  @keyframes addB { 0% { opacity: 0; } 1%, 25% { opacity: 1; } 26%, 100% { opacity: 0; } }
+
+  /* WhatsApp */
+  .wa {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .wa__cat {
+    width: 120px;
+    height: auto;
+  }
+  .chat {
+    flex: 1;
+    min-width: 0;
+    background: #ece5dd;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chat__head {
+    font-size: 11px;
+    font-weight: 600;
+    color: #075e54;
+  }
+  .bubble {
+    position: relative;
+    align-self: flex-end;
+    max-width: 90%;
+    background: #dcf8c6;
+    color: #1f2c34;
+    border-radius: 10px 2px 10px 10px;
+    padding: 10px 12px 18px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .tick {
+    position: absolute;
+    right: 8px;
+    bottom: 3px;
+    font-size: 10px;
+    color: #34b7f1;
+  }
+  .send {
+    align-self: flex-end;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #25d366;
+    color: #0b3d1f;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scn, .hero__cat, .add, .add__a, .add__b, .n0, .n1, .n2 { animation: none; }
+    .scn:first-child { opacity: 1; }
+    .n0 { opacity: 1; }
+    .add__b { opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .app {
+      flex-basis: 100%;
+      height: 420px;
+    }
+    .links {
+      display: none;
+    }
+    .hero {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 16px;
+    }
+    .hero__cat {
+      width: 130px;
+    }
+    .wa__cat {
+      display: none;
+    }
+  }
+</style>
