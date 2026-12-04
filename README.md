@@ -35,4 +35,4 @@ Las imágenes de la demo de Kiki están en `public/kiki/`. El CV que se descarga
 
 ## Deploy
 
-Funciona en cualquier hosting estático. En Vercel o Netlify: importá el repo y listo (detectan Astro solos). El dominio (`leocoronel.dev`) está configurado en `site`, en `astro.config.mjs`.
+Funciona en cualquier hosting estático. En Vercel o Netlify: importá el repo y listo (detectan Astro solos). El dominio (`www.leocoronel.dev`) está configurado en `site`, en `astro.config.mjs`.
