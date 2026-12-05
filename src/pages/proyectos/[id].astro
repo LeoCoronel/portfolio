@@ -1,0 +1,261 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import CentralbvDemo from '../../components/CentralbvDemo.astro';
+import KikiDemo from '../../components/KikiDemo.astro';
+import { proyectos, type Proyecto } from '../../data/site';
+
+export function getStaticPaths() {
+  return proyectos.map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Proyecto };
+const demos = { centralbv: CentralbvDemo, kiki: KikiDemo } as const;
+const Demo = demos[p.id];
+---
+
+<Base title={`${p.nombre}, caso de estudio · Leo Coronel`} description={p.caso.resumen}>
+  <Nav base="/" />
+  <main>
+    <header class="intro">
+      <div class="intro__in">
+        <div class="intro__main">
+          <a href="/#trabajo" class="mono volver">← Volver al portfolio</a>
+          <p class="mono kicker">caso de estudio</p>
+          <h1 class="display titulo">{p.nombre}</h1>
+          <p class="resumen">{p.caso.resumen}</p>
+          <div class="acciones">
+            <a href={p.demo} class="pill pill--orange" target="_blank" rel="noopener">{p.demoLabel}</a>
+            {p.sitio && <a href={p.sitio} class="link" target="_blank" rel="noopener">Ver el sitio</a>}
+          </div>
+        </div>
+        <dl class="ficha">
+          {
+            p.caso.ficha.map((f) => (
+              <div>
+                <dt class="mono">{f.dato}</dt>
+                <dd>{f.valor}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </header>
+
+    <div class="cuerpo">
+      <div class="demo" data-demo>
+        <Demo />
+        <button type="button" class="pausa" hidden>Pausar animación</button>
+      </div>
+
+      {
+        p.caso.secciones.map((s) => (
+          <section class="seccion">
+            <h2 class="display h2">{s.titulo}</h2>
+            <div class="texto">
+              {s.texto && <p>{s.texto}</p>}
+              {s.lista && (
+                <ul>
+                  {s.lista.map((i) => (
+                    <li>{i}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        ))
+      }
+
+      <div class="cierre">
+        <a href="/#trabajo" class="mono volver">← Volver al portfolio</a>
+        <a href="/#mensaje" class="pill pill--orange">¿Hablamos?</a>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .intro {
+    background-color: var(--ink);
+    background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .intro__in {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 140px var(--gutter) 64px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    align-items: flex-end;
+  }
+  .intro__main {
+    flex: 1.4 1 520px;
+    min-width: 0;
+  }
+  .volver {
+    display: inline-block;
+    margin-bottom: 32px;
+    padding: 8px 0;
+    font-size: 15px;
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .kicker {
+    margin-bottom: 16px;
+    font-size: 15px;
+    color: var(--orange);
+  }
+  .titulo {
+    margin-bottom: 24px;
+    font-size: clamp(72px, 11vw, 168px);
+    line-height: 0.86;
+    color: var(--orange);
+  }
+  .resumen {
+    max-width: 620px;
+    margin-bottom: 28px;
+    font-size: 21px;
+    line-height: 1.5;
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .link {
+    padding: 10px 0;
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  .ficha {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+  }
+  .ficha div {
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ficha dt {
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ficha dd {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .cuerpo {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+  .demo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin: 8px 0 24px;
+    padding: clamp(20px, 3vw, 40px);
+    background: var(--paper);
+    transform: rotate(-0.6deg);
+  }
+  .demo > :global(.app) {
+    flex: none;
+    width: 100%;
+  }
+  .demo.is-paused :global(.app *) {
+    animation-play-state: paused;
+  }
+  .pausa {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 600 14px var(--display);
+    cursor: pointer;
+  }
+  .pausa[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pausa {
+      display: none;
+    }
+  }
+
+  .seccion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    padding: 56px 0;
+    border-top: 1px solid var(--line);
+  }
+  .h2 {
+    flex: 0 1 260px;
+    font-weight: 800;
+    font-size: 44px;
+    line-height: 0.95;
+  }
+  .texto {
+    flex: 1 1 520px;
+    min-width: 0;
+    max-width: 720px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #d9d4cc;
+  }
+  .texto ul {
+    margin: 0;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .texto p + ul {
+    margin-top: 12px;
+  }
+  .cierre {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 56px 0 72px;
+    border-top: 1px solid var(--line);
+  }
+  .cierre .volver {
+    margin: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .volver:hover {
+      color: var(--orange);
+    }
+  }
+  @media (max-width: 640px) {
+    .demo {
+      transform: none;
+    }
+    .seccion {
+      padding: 40px 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((demo) => {
+    const boton = demo.querySelector('button')!;
+    boton.hidden = false;
+    boton.addEventListener('click', () => {
+      const pausada = demo.classList.toggle('is-paused');
+      boton.textContent = pausada ? 'Reanudar animación' : 'Pausar animación';
+    });
+  });
+</script>

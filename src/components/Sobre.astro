@@ -5,7 +5,7 @@ import { persona, experiencia, herramientas, estudios } from '../data/site';
 <section id="sobre" class="sobre">
   <div class="intro">
     <h2 class="display h2">Hola, soy <span class="accent">Leo</span></h2>
-    <p class="bio">{persona.bio}</p>
+    {persona.sobre.map((t) => <p class="bio">{t}</p>)}
   </div>
 
   <div class="cols">
@@ -45,7 +45,10 @@ import { persona, experiencia, herramientas, estudios } from '../data/site';
   .intro {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 16px;
+  }
+  .intro .h2 {
+    margin-bottom: 12px;
   }
   .h2 {
     font-weight: 800;

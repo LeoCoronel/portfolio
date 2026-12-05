@@ -1,5 +1,8 @@
 ---
-import { persona } from '../data/site';
+interface Props {
+  base?: string; // '' en la home, '/' en las páginas de caso
+}
+const { base = '' } = Astro.props;
 
 const links = [
   { id: 'sobre', texto: 'Sobre mí' },
@@ -9,11 +12,11 @@ const links = [
 ---
 
 <header class="top" data-nav>
-  <a href="#inicio" class="logo mono" aria-label="Leo Coronel, ir al inicio">{'<LC />'}</a>
+  <a href={`${base}#inicio`} class="logo mono" aria-label="Leo Coronel, ir al inicio">{'<LC />'}</a>
   <nav aria-label="Principal" class="nav">
-    {links.map((l) => <a href={`#${l.id}`} class="nav__link" data-link={l.id}>{l.texto}</a>)}
+    {links.map((l) => <a href={`${base}#${l.id}`} class="nav__link" data-link={l.id}>{l.texto}</a>)}
   </nav>
-  <a href={`mailto:${persona.email}`} class="cta">Escribime</a>
+  <a href={`${base}#mensaje`} class="cta">Escribime</a>
 </header>
 
 <style>
@@ -218,7 +221,7 @@ const links = [
     sections.forEach((s, i) => {
       if (s && s.getBoundingClientRect().top <= window.innerHeight * 0.4) active = i;
     });
-    if (atEnd) active = sections.length - 1;
+    if (atEnd && sections.some(Boolean)) active = sections.length - 1;
     links.forEach((l, i) => (i === active ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
   };
   const schedule = () => {

@@ -1,13 +1,40 @@
 ---
-import { persona } from '../data/site';
+import { persona, contacto } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
 <section id="contacto" class="contacto">
-  <p class="mono kicker">¿armamos algo?</p>
-  <a href={`mailto:${persona.email}`} class="display big">Hablemos</a>
+  <div class="head">
+    <p class="mono kicker">¿armamos algo?</p>
+    <a href="#mensaje" class="display big">Hablemos</a>
+  </div>
+
+  <div id="mensaje" class="box">
+    <div class="side">
+      <p class="box__title">Contame en qué andás</p>
+      <a href={persona.linkedin} target="_blank" rel="noopener" class="ul">LinkedIn</a>
+    </div>
+    <form class="form" action={contacto.formAction} method="POST" data-form>
+      <!-- Campo trampa: las personas no lo ven; si llega completo, el script descarta el envío -->
+      <input type="text" name="web" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label>
+        Nombre
+        <input type="text" name="nombre" autocomplete="name" placeholder="Cómo te llamás" required />
+      </label>
+      <label>
+        Email
+        <input type="email" name="email" autocomplete="email" placeholder="Para poder responderte" required />
+      </label>
+      <label>
+        Mensaje
+        <textarea name="mensaje" rows="4" placeholder="Contame en qué estás pensando" required></textarea>
+      </label>
+      <p class="estado" role="status" aria-live="polite" data-estado></p>
+      <button type="submit" class="pill pill--orange enviar">Enviar mensaje</button>
+    </form>
+  </div>
+
   <footer class="foot">
-    <a href={`mailto:${persona.email}`}>{persona.email}</a>
     <a href={persona.linkedin} target="_blank" rel="noopener">LinkedIn</a>
     <a href={persona.cv} download>Descargar CV</a>
     <span>{year}</span>
@@ -18,6 +45,8 @@ const year = new Date().getFullYear();
   .contacto {
     padding: 80px var(--gutter) 40px;
     background: var(--ink);
+  }
+  .head {
     text-align: center;
   }
   .kicker {
@@ -32,23 +61,106 @@ const year = new Date().getFullYear();
     color: var(--orange);
     transition: transform 160ms var(--ease-out);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .big:hover {
-      transform: translateY(-4px);
-    }
-    .foot a:hover {
-      color: var(--orange);
-    }
-  }
   .big:active {
     transform: scale(0.97);
   }
+
+  .box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    max-width: 1000px;
+    margin: 64px auto 0;
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #1a1a1a;
+    scroll-margin-top: 120px;
+  }
+  .side {
+    flex: 1 1 280px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .box__title {
+    font-weight: 800;
+    font-size: 28px;
+  }
+  .ul {
+    text-decoration: none;
+    padding: 6px 0;
+    font-size: 16px;
+  }
+  .form {
+    flex: 1.4 1 360px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .trampa {
+    position: absolute;
+    left: -9999px;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  input,
+  textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1.5px solid #444;
+    background: #1e1e1e;
+    color: var(--paper);
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .estado:empty {
+    display: none;
+  }
+  .estado {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(76, 195, 138, 0.14);
+    color: #4cc38a;
+    font-weight: 600;
+  }
+  .estado.is-error {
+    background: rgba(240, 106, 95, 0.14);
+    color: #f06a5f;
+  }
+  .enviar {
+    align-self: flex-start;
+    border: 0;
+    font: 700 16px var(--display);
+    cursor: pointer;
+  }
+  .enviar:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
   .foot {
     display: flex;
     flex-wrap: wrap;
     gap: 12px 24px;
     justify-content: space-between;
-    margin-top: 60px;
+    margin-top: 80px;
     padding-top: 20px;
     border-top: 1px solid var(--line);
     font-size: 15px;
@@ -61,9 +173,46 @@ const year = new Date().getFullYear();
   .foot span {
     padding: 8px 0;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .big:hover {
+      transform: translateY(-4px);
+    }
+    .foot a:hover,
+    .ul:hover {
+      color: var(--orange);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .big {
       transition: none;
     }
   }
 </style>
+
+<script>
+  // Envía el formulario sin salir de la página a Google Apps Script.
+  const form = document.querySelector<HTMLFormElement>('[data-form]');
+  const estado = document.querySelector<HTMLElement>('[data-estado]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const boton = form.querySelector('button')!;
+    boton.disabled = true;
+    estado?.classList.remove('is-error');
+    try {
+      // URLSearchParams: Apps Script lee estos campos en e.parameter
+      const datos = new URLSearchParams();
+      new FormData(form).forEach((valor, nombre) => datos.append(nombre, String(valor)));
+      const res = await fetch(form.action, { method: 'POST', body: datos });
+      // Apps Script responde 200 aunque rechace el mensaje: hay que mirar "ok"
+      const respuesta = await res.json();
+      if (!res.ok || !respuesta.ok) throw new Error();
+      form.reset();
+      if (estado) estado.textContent = 'Mensaje enviado. Te respondo pronto.';
+    } catch {
+      estado?.classList.add('is-error');
+      if (estado) estado.textContent = 'No se pudo enviar. Probá de nuevo o escribime por LinkedIn.';
+    } finally {
+      boton.disabled = false;
+    }
+  });
+</script>

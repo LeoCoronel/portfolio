@@ -4,7 +4,10 @@ import { persona, terminal } from '../data/site';
 
 <section id="inicio" class="hero">
   <div class="title">
-    <h1 class="display name">Leo<br />Coronel</h1>
+    <h1 class="display name" aria-label="Leo Coronel">
+      <span class="line" aria-hidden="true"><span style="animation-delay: 100ms">Leo</span></span>
+      <span class="line" aria-hidden="true"><span style="animation-delay: 250ms">Coronel</span></span>
+    </h1>
     <p class="mono kicker">{persona.rol}</p>
     <div class="acciones">
       <a href="#trabajo" class="pill pill--orange">Ver proyectos</a>
@@ -52,6 +55,24 @@ import { persona, terminal } from '../data/site';
     font-size: clamp(88px, min(14vw, 26svh), 200px);
     line-height: 0.84;
     color: var(--orange);
+  }
+  .line {
+    display: block;
+    overflow: hidden;
+  }
+  .line > span {
+    display: block;
+    animation: rise 1s var(--ease-out) both;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .line > span {
+      animation: none;
+    }
   }
   .kicker {
     margin: 28px 0;

@@ -27,14 +27,12 @@ const demos = { centralbv: CentralbvDemo, kiki: KikiDemo } as const;
               <p class="desc">{p.descripcion}</p>
               <p class="mono stack">{p.stack}</p>
               <div class="actions">
-                <a href={p.demo} class="pill pill--orange" target="_blank" rel="noopener">
+                <a href={`/proyectos/${p.id}`} class="pill pill--orange">
+                  Leer el caso
+                </a>
+                <a href={p.demo} class="link" target="_blank" rel="noopener">
                   {p.demoLabel}
                 </a>
-                {p.sitio && (
-                  <a href={p.sitio} class="pill pill--outline" target="_blank" rel="noopener">
-                    Ver el sitio
-                  </a>
-                )}
               </div>
             </div>
           </article>
@@ -163,7 +161,15 @@ const demos = { centralbv: CentralbvDemo, kiki: KikiDemo } as const;
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .link {
+    padding: 10px 0;
+    color: var(--orange-deep);
+    font-weight: 600;
+    font-size: 16px;
+    text-underline-offset: 4px;
   }
 
   @media (max-width: 640px) {

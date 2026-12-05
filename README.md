@@ -25,11 +25,16 @@ src/
     Proyectos.astro         proyectos apilados, cada uno con su demo
     CentralbvDemo.astro     animación del modo demo de CentralBV (solo CSS)
     KikiDemo.astro          animación de la tienda Kiki's makeup (solo CSS)
-    Contacto.astro          "Hablemos" y pie
+    Contacto.astro          "Hablemos", formulario y pie
   pages/index.astro         arma la página
+  pages/proyectos/[id].astro  página de caso de cada proyecto (/proyectos/centralbv, /proyectos/kiki)
 ```
 
-Para cambiar un texto, editá `src/data/site.ts`. Para sumar un proyecto, agregalo al array `proyectos` con un `id` nuevo, creá su componente de animación y registralo en el objeto `demos` de `Proyectos.astro`.
+Para cambiar un texto, editá `src/data/site.ts`. Los textos de cada caso de estudio están en `proyectos[].caso`.
+
+El formulario de contacto guarda cada mensaje en una planilla de Google mediante Apps Script; la URL de la aplicación web va en `contacto.formAction` de `src/data/site.ts`. El código del script está en `apps-script/Codigo.gs`: si lo cambiás, pegalo en el editor de Apps Script y publicá una versión nueva.
+
+Para sumar un proyecto, agregalo al array `proyectos` con un `id` nuevo, creá su componente de animación y registralo en el objeto `demos` de `Proyectos.astro`.
 
 Las imágenes de la demo de Kiki están en `public/kiki/`. El CV que se descarga es `public/CV_Leonardo_Coronel_FullStack.pdf`: para actualizarlo, reemplazá ese archivo. La imagen que se ve al compartir el link es `public/og.png` (1200×630).
 
